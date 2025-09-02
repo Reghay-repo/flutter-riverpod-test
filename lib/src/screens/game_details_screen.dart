@@ -3,6 +3,9 @@ import "package:fl_app/src/providers/game_detail_provider.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../providers/game_form_provider.dart";
+import "game_form_screen.dart";
+
 class GameDetailsScreen extends ConsumerWidget {
   final int gameId;
 
@@ -13,20 +16,38 @@ class GameDetailsScreen extends ConsumerWidget {
     final data = ref.watch(gameDetailProvider(gameId));
 
     return Scaffold(
-      appBar:  AppBar(
-        // Use .whenOrNull or a simple if-check for the title
-        title: data.whenOrNull(
-          data: (game) {
-            if (game != null) {
-              return Text(game.name);
-            }
-            return const Text('Game Details'); // Default title if game is null (not found)
-          },
-          loading: () => const Text('Loading...'), // Title while loading
-          // If there's an error, you might still want a default title
-          error: (e, st) => const Text('Error'), // Title on error
-        ) ?? const Text('Game Details'), // Fallback if .whenOrNull returns null (e.g., initial state)
-      ), // Add a title to the AppBar
+      appBar: data.whenOrNull(
+        data:
+            (game) => AppBar(
+              title: Text(game!.name ?? 'Game Details'),
+              actions: [
+
+                  TextButton(
+                    onPressed: () {
+                      // Pre-load the form provider with the current game's data
+                      ref.read(gameFormProvider.notifier).load(game);
+
+                      // Navigate to the form screen for editing
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const GameFormScreen(),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      'EDIT',
+                      style: TextStyle(
+                        // TextButtons on an AppBar usually need an explicit color to be visible
+
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+        error: (e,_) => AppBar(title: Text("Error Occurred"),),
+        loading:()=> AppBar()
+      ),
+
       body: data.when(
         data: (game) {
           debugPrint('Game data received in UI: $game');

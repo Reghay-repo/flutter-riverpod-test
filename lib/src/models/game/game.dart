@@ -16,13 +16,24 @@ abstract class Game with _$Game {
     required String name,
     required String? console,
     required String photo,
-    @JsonKey(name: 'release_year', includeToJson: false)
-    required int releaseYear,
+    @JsonKey(name: 'release_year')
+    required int? releaseYear,
     @JsonKey(name: 'created_at', includeToJson: false)
     required DateTime createdAt,
   }) = _Game;
 
   factory Game.fromJson(Map<String, dynamic> json) => _$GameFromJson(json);
+
+  factory Game.empty() {
+    return Game(
+      id: 0,
+      name: '',
+      console: '',
+      photo: '',
+      releaseYear: 0,
+      createdAt: DateTime.now(),
+    );
+  }
 
   void method() {
     print('hello world');
